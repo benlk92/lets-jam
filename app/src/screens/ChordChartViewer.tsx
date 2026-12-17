@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { Song } from '../types';
+import type { RatingScaleEntry, Song } from '../types';
+import { ratingColor } from '../lib/ratingColors';
 import type { ScrollSpeeds } from '../lib/scrollSpeeds';
 import { chordLineToNumbers, detectKey, KEY_NAMES, transposeChordChart, wrapChordChart } from '../lib/chordChart';
 
@@ -7,6 +8,11 @@ interface ChordChartViewerProps {
   song: Song;
   speeds: ScrollSpeeds;
   loadAudioUrl: (path: string) => Promise<string>;
+  ratingScale: RatingScaleEntry[];
+  // Rating needs edit access to the database.
+  canRate: boolean;
+  // Rates the song and returns to the song list.
+  onRate: (label: string) => void;
   onBack: () => void;
 }
 
@@ -63,7 +69,15 @@ function RecordingPlayback({
   );
 }
 
-export default function ChordChartViewer({ song, speeds, loadAudioUrl, onBack }: ChordChartViewerProps) {
+export default function ChordChartViewer({
+  song,
+  speeds,
+  loadAudioUrl,
+  ratingScale,
+  canRate,
+  onRate,
+  onBack,
+}: ChordChartViewerProps) {
   const [semitones, setSemitones] = useState(0);
   const [showNumbers, setShowNumbers] = useState(false);
   const [keyOverride, setKeyOverride] = useState<number | null>(null);
@@ -206,6 +220,22 @@ export default function ChordChartViewer({ song, speeds, loadAudioUrl, onBack }:
           </div>
         )}
       </div>
+
+      {canRate && ratingScale.length > 0 && (
+        <div className="chord-chart-rate" role="group" aria-label="Rate this song">
+          {ratingScale.map((r, i) => (
+            <button
+              key={r.label}
+              type="button"
+              className="chord-chart-rate-btn"
+              style={{ background: ratingColor(i, ratingScale.length) }}
+              onClick={() => onRate(r.label)}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {song.chordChart && (
         <div className="chord-chart-speed">

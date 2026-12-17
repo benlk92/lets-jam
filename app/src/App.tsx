@@ -970,7 +970,14 @@ export default function App() {
   // that was never saved.
   function handleRate(label: string) {
     if (!activeSong) return;
-    const before = activeSong;
+    rateSongNow(activeSong, label, activeSongOrigin);
+  }
+
+  // The shared rating path for every place a song can be rated from: the
+  // Assessment screen, the swipe buttons on the list, and the lyrics page.
+  // returnTo is the screen to go back to afterwards (none = stay put).
+  function rateSongNow(before: Song, label: string, returnTo?: Screen) {
+    if (!canEdit) return;
     applySongUpdate(
       previewSongChange(before, {
         lastRatingLabel: label,
@@ -979,7 +986,7 @@ export default function App() {
       }),
     );
     handleRemoveFromQueue(before.id);
-    goScreen(activeSongOrigin);
+    if (returnTo) goScreen(returnTo);
     rateSong(before.id, label).then(
       (updated) => {
         applySongUpdate(updated);
@@ -1461,6 +1468,7 @@ export default function App() {
           onOpenPickerChooser={() => goScreen('pickerChooser')}
           onToggleQueue={handleToggleQueue}
           onOpenAssessment={(song) => handleSelectSong(song, 'results')}
+          onRateSong={(song, label) => rateSongNow(song, label)}
           onOpenChordChart={handleOpenChordChartFromRow}
           queue={queue}
           playlists={playlists}
@@ -1629,6 +1637,9 @@ export default function App() {
           song={activeSong}
           speeds={scrollSpeeds}
           loadAudioUrl={getSongAudioUrl}
+          ratingScale={ratingScale}
+          canRate={canEdit}
+          onRate={(label) => rateSongNow(activeSong, label, 'results')}
           onBack={() => goScreen(chordChartOrigin)}
         />
       )}

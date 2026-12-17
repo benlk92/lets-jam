@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Category, CategoryFilter, FilterState, PlaylistSummary, QueueEntry, RatingScaleEntry, Song } from '../types';
 import { formatStaleness, stalenessDays } from '../lib/staleness';
 import { buildUltimateGuitarSearchUrl } from '../lib/ultimateGuitar';
+import SwipeRateRow from '../components/SwipeRateRow';
 
 // Closes an open dropdown on a click anywhere outside its wrapper element.
 // Takes the useState setter directly (rather than a callback) so its
@@ -43,6 +44,8 @@ interface ResultsProps {
   onOpenPickerChooser: () => void;
   onToggleQueue: (song: Song) => void;
   onOpenAssessment: (song: Song) => void;
+  // Rates a song without leaving the list (from the swipe buttons).
+  onRateSong: (song: Song, label: string) => void;
   onOpenChordChart: (song: Song) => void;
   queue: QueueEntry[];
   playlists: PlaylistSummary[];
@@ -83,6 +86,7 @@ export default function Results({
   onOpenPickerChooser,
   onToggleQueue,
   onOpenAssessment,
+  onRateSong,
   onOpenChordChart,
   queue,
   playlists,
@@ -105,6 +109,16 @@ export default function Results({
     ...(isRandomTen ? ['Random 10'] : []),
     ...categories.filter((c) => filters[c.id]).map((c) => filterLabel(c, filters[c.id])),
   ];
+
+  // Which row is swiped open (one at a time), and the brief confirmation shown
+  // after a swipe rating, since the list itself doesn't change.
+  const [swipedOpenId, setSwipedOpenId] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  useEffect(() => {
+    if (!toast) return;
+    const handle = setTimeout(() => setToast(null), 2200);
+    return () => clearTimeout(handle);
+  }, [toast]);
 
   const queuedIds = useMemo(() => new Set(queue.map((e) => e.songId)), [queue]);
 
@@ -288,7 +302,18 @@ export default function Results({
           const staleness = days != null ? formatStaleness(days) : null;
           const isQueued = canEdit && queuedIds.has(song.id);
           return (
-            <li key={song.id} className={`song-row ${isQueued ? 'song-row-queued' : ''}`}>
+            <SwipeRateRow
+              key={song.id}
+              ratingScale={ratingScale}
+              enabled={canEdit && ratingScale.length > 0}
+              open={swipedOpenId === song.id}
+              onOpenChange={(open) => setSwipedOpenId(open ? song.id : null)}
+              onRate={(label) => {
+                onRateSong(song, label);
+                setToast(`Rated “${song.title}” ${label}`);
+              }}
+              className={isQueued ? 'song-row-queued' : ''}
+            >
               <button type="button" className="song-row-main song-row-open" onClick={() => openSong(song)}>
                 <span className="song-title">{song.title}</span>
                 <span className="song-artist">{song.artist}</span>
@@ -353,11 +378,13 @@ export default function Results({
                   </button>
                 )}
               </div>
-            </li>
+            </SwipeRateRow>
           );
         })}
         {songs.length === 0 && <li className="song-list-empty">No songs match these filters.</li>}
       </ul>
+
+      {toast && <div className="rate-toast">{toast}</div>}
     </div>
   );
 }

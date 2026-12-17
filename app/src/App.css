@@ -1906,3 +1906,77 @@
   font-size: 14px;
   max-width: 100%;
 }
+
+/* Swipe to rate */
+
+.song-row-swipe {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.song-row-slide {
+  display: flex;
+  align-items: center;
+  position: relative;
+  background: var(--bg);
+  /* Vertical drags scroll the list; horizontal ones are the row's own. */
+  touch-action: pan-y;
+}
+
+.song-row-slide.song-row-queued {
+  background: linear-gradient(var(--accent-bg), var(--accent-bg)), var(--bg);
+}
+
+.swipe-rate-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+}
+
+.swipe-rate-btn {
+  flex: 1;
+  border: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.rate-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--text-h);
+  color: var(--bg);
+  font-size: 14px;
+  box-shadow: var(--shadow);
+  z-index: 15;
+  pointer-events: none;
+}
+
+/* Rating buttons at the top of the lyrics page */
+
+.chord-chart-rate {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.chord-chart-rate-btn {
+  flex: 1;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 4px;
+  cursor: pointer;
+}
