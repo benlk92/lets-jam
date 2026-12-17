@@ -1939,7 +1939,9 @@
 .swipe-rate-btn {
   flex: 1;
   border: none;
-  color: #fff;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  background: var(--accent);
+  color: var(--accent-contrast);
   font-size: 13px;
   font-weight: 700;
   padding: 0 4px;
@@ -1974,7 +1976,8 @@
   flex: 1;
   border: none;
   border-radius: 8px;
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-contrast);
   font-size: 13px;
   font-weight: 700;
   padding: 10px 4px;

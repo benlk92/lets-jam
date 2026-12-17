@@ -1,6 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
 import type { RatingScaleEntry } from '../types';
-import { ratingColor } from '../lib/ratingColors';
 
 interface SwipeRateRowProps {
   ratingScale: RatingScaleEntry[];
@@ -93,12 +92,11 @@ export default function SwipeRateRow({
   return (
     <li className="song-row song-row-swipe">
       <div className="swipe-rate-actions" style={{ width: reveal, visibility: x < 0 ? 'visible' : 'hidden' }}>
-        {ratingScale.map((r, i) => (
+        {ratingScale.map((r) => (
           <button
             key={r.label}
             type="button"
             className="swipe-rate-btn"
-            style={{ background: ratingColor(i, ratingScale.length) }}
             tabIndex={open ? 0 : -1}
             onClick={() => {
               onOpenChange(false);

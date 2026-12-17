@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { RatingScaleEntry, Song } from '../types';
-import { ratingColor } from '../lib/ratingColors';
 import type { ScrollSpeeds } from '../lib/scrollSpeeds';
 import { chordLineToNumbers, detectKey, KEY_NAMES, transposeChordChart, wrapChordChart } from '../lib/chordChart';
 
@@ -223,12 +222,11 @@ export default function ChordChartViewer({
 
       {canRate && ratingScale.length > 0 && (
         <div className="chord-chart-rate" role="group" aria-label="Rate this song">
-          {ratingScale.map((r, i) => (
+          {ratingScale.map((r) => (
             <button
               key={r.label}
               type="button"
               className="chord-chart-rate-btn"
-              style={{ background: ratingColor(i, ratingScale.length) }}
               onClick={() => onRate(r.label)}
             >
               {r.label}
